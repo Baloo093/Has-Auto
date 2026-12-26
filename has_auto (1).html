@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAS AUTO — аренда авто на MTA Province #6</title>
+<style>
+:root{
+  --bg:#0b0d10; --panel:#14181d; --panel2:#1a1f26; --line:rgba(255,255,255,.09);
+  --txt:#eef1f4; --mut:#9aa4ae; --acc:#17c3b2; --acc2:#2dd4bf; --accd:#0d8577;
+  --danger:#e05a5a; --rad:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--acc2)}
+img{max-width:100%}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+/* ---------- header ---------- */
+.site-header{background:#08090b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.head-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-name{font-weight:bold;font-size:22px;letter-spacing:1px;color:#fff}
+.brand-name b{color:var(--acc2)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+nav.tabs button{background:transparent;border:0;color:var(--mut);padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:15px}
+nav.tabs button:hover{color:#fff;background:rgba(255,255,255,.06)}
+nav.tabs button.on{background:var(--acc);color:#04211d;font-weight:bold}
+nav.tabs button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+/* ---------- admin ---------- */
+.btn{background:var(--acc);color:#04211d;border:0;border-radius:9px;padding:9px 16px;font:inherit;font-weight:bold;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--acc2);border:1px solid var(--acc);box-shadow:none}
+.btn.ghost:hover{background:rgba(23,195,178,.12)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn.mini{padding:4px 10px;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:default}
+.adminbar{background:#10201e;border-bottom:1px solid var(--acc);padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adminbar span{color:var(--acc2);font-size:14px}
+.editonly{display:none}
+body.admin .editonly{display:inline-flex}
+body.admin .viewer-only{display:none}
+/* ---------- pages ---------- */
+.page{display:none;padding:34px 0 60px;animation:fade .35s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.reveal{transition:opacity .5s ease,transform .5s ease}
+.reveal.pre{opacity:0;transform:translateY(14px)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.page{animation:none}}
+h1{font-size:32px;margin:8px 0 6px}
+h2{font-size:26px;margin:0 0 18px}
+h3{font-size:19px;margin:0 0 8px}
+.lead{color:var(--mut);font-size:17px}
+.muted{color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:22px}
+.grid{display:grid;gap:16px}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cols3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:28px;align-items:center}
+.hero-logo{background:#fff;border-radius:var(--rad);padding:14px;box-shadow:0 0 0 1px var(--line)}
+.slogan{font-size:24px;color:var(--acc2);font-weight:bold;margin:6px 0 12px}
+.step-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;counter-reset:step}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px;position:relative}
+.step:before{counter-increment:step;content:counter(step);position:absolute;top:-14px;left:16px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#04211d;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.step h3{margin-top:8px}
+.step p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.ph{width:100%;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#1c2128,#12161b);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph svg{width:44%;opacity:.55}
+.kv{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.kv b{color:var(--txt);font-weight:normal}
+.price{font-size:18px;font-weight:bold;color:var(--acc2)}
+.card-actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.char-list{margin:0;padding-left:18px;color:var(--mut);font-size:14.5px}
+/* ---------- docs ---------- */
+.doc h3{color:var(--acc2);margin-top:26px}
+.doc ol,.doc ul{margin:8px 0;padding-left:22px}
+.doc li{margin:5px 0}
+.mapbox{margin-top:14px;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;background:#0f1319}
+.mapbox svg{display:block;width:100%;height:auto}
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.field label{font-size:14px;color:var(--mut)}
+input[type=text],input[type=number],input[type=password],input[type=url],textarea,select{background:#0e1216;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:10px 12px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+textarea{min-height:110px;resize:vertical}
+.form-note{font-size:13.5px;color:var(--mut)}
+.ok-msg{color:var(--acc2);margin-top:8px;font-weight:bold}
+/* ---------- stars ---------- */
+.stars{display:inline-flex;gap:2px}
+.stars button{background:none;border:0;cursor:pointer;font-size:26px;color:#3a424b;padding:0 2px;transition:color .1s}
+.stars button.lit{color:var(--acc2)}
+.review{border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px;background:var(--panel)}
+.review .rr-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.review .rr-stars{color:var(--acc2);letter-spacing:2px}
+.review .rr-text{margin:6px 0 0}
+.avgline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.avgnum{font-size:34px;font-weight:bold;color:var(--acc2)}
+/* ---------- misc ---------- */
+.linklist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.linklist a{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 18px;text-decoration:none;color:var(--txt);transition:border-color .15s,transform .15s}
+.linklist a:hover{border-color:var(--acc);transform:translateY(-2px)}
+.linklist .li-t{font-weight:bold}
+.linklist .li-s{color:var(--mut);font-size:14px}
+.pill{display:inline-block;background:rgba(23,195,178,.14);color:var(--acc2);border-radius:999px;padding:3px 12px;font-size:13px}
+.staff-role{color:var(--acc2);font-weight:bold}
+.hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+footer{border-top:1px solid var(--line);background:#08090b;padding:22px 0;color:var(--mut);font-size:14px}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(3,5,7,.72);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:30px 14px;overflow:auto}
+.modal.on{display:flex}
+.modal-box{background:var(--panel2);border:1px solid var(--line);border-radius:var(--rad);width:min(560px,100%);padding:20px}
+.modal-box h3{margin-top:0}
+.modal-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap head-row">
+    <a class="brand" href="#home">
+      <span class="brand-name">HAS <b>AUTO</b></span>
+    </a>
+    <nav class="tabs" id="nav"></nav>
+    <button id="adminBtn" class="btn ghost">Режим персонала</button>
+  </div>
+  <div class="adminbar" id="adminbar" style="display:none">
+    <span id="cloudInfo">Режим персонала активен — изменения сохраняются в этом браузере</span>
+    <button class="btn mini ghost" id="cloudBtn">Облако</button>
+    <button class="btn mini ghost" id="expBtn">Экспорт данных</button>
+    <button class="btn mini ghost" id="impBtn">Импорт данных</button>
+    <button class="btn mini ghost" id="passBtn">Сменить пароль</button>
+    <button class="btn mini ghost" id="exitBtn">Выйти</button>
+    <input type="file" id="impFile" accept=".json" style="display:none">
+  </div>
+</header>
+<main class="wrap">
+  <section id="page-home" class="page"></section>
+  <section id="page-charter" class="page"></section>
+  <section id="page-assortment" class="page"></section>
+  <section id="page-tariffs" class="page"></section>
+  <section id="page-staff" class="page"></section>
+  <section id="page-hire" class="page"></section>
+  <section id="page-contacts" class="page"></section>
+  <section id="page-reviews" class="page"></section>
+</main>
+<footer><div class="wrap">HAS AUTO — аренда авто на MTA Province #6 · <a href="https://vk.ru/hasauto" target="_blank" rel="noopener">Мы в ВКонтакте</a></div></footer>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04211d;font-weight:bold;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200"></div>
+
+<script>
+"use strict";
+const RENT_URL = "https://vk.ru/im/convo/824511705?entrypoint=list_all";
+const KEY = "hasauto_site_v1";
+const CLOUD_URL = "";
+
+const defaults = {
+  pass: "hasauto",
+  home: {
+    intro: "Официальная организация по аренде авто на MTA Province #6, более 2 лет и более сотни довольных клиентов.",
+    slogan: "Аренда автомобилей без лишних хлопот.",
+    reasons: [
+      "Автопарк на любой вкус — от экономичных седанов до премиальных спорткаров.",
+      "Прозрачные тарифы и понятный порядок аренды — без лишней бюрократии.",
+      "Сопровождение менеджера на каждом этапе: от заявки до возврата авто.",
+      "Фиксированный залог и честные, прописанные в уставе условия возврата.",
+      "Более 2 лет стабильной работы и репутация, проверенная сотнями клиентов."
+    ]
+  },
+  charter: [
+    {h:"1. Общие положения", t:"1.1 — Данный документ является нормативно-правовым уставным документом для сотрудников и клиентов организации Has Auto.\n1.2 — Каждый сотрудник обязан знать и соблюдать конституцию Республики Провинция (ВПС).\n1.3 — Каждый сотрудник обязан знать данные правила и беспрекословно их соблюдать. Незнание правил не освобождает от ответственности!\n1.4 — Мера наказания за то или иное нарушение определяется генеральным директором или его заместителем в рамках прописанных в пунктах нормативов, в зависимости от тяжести нарушения, его намеренности, его повторности и других сопутствующих факторов. Наказания разного типа могут суммироваться.\n1.5 — Изменения в данный документ вносятся только генеральным директором, либо с его одобрения заместителем.\n1.6 — Место нахождения организации: г. Приволжск, улица Победы, 17"},
+    {h:"2. Обязанности сотрудника", t:"2.1 — Сотрудник обязан быть ознакомленным с условиями нахождения в организации и соблюдать все предписания, изложенные в нём.\n2.2 — Сотрудник обязан действовать строго в рамках утверждённых правил организации, условий аренды.\n2.3 — Каждый сотрудник должен общаться с клиентами вежливо, корректно и по делу, не допускать грубости, дискриминации и предвзятости.\n2.4 — Сотрудник обязан своевременно информировать руководство о нештатных ситуациях. К ним относятся: повреждения авто, подозрения на мошенничество, форс-мажорные ситуации.\n2.5 — Сотрудник обязан при выдаче и возврате авто зафиксировать дефекты и уровень топлива.\n2.6 — Сотрудник любого ранга обязан вежливо общаться с коллегами."},
+    {h:"3. Обязанности арендатора", t:"3.1 — Арендатор обязан быть ознакомленным с условиями нахождения в организации и соблюдать все предписания, изложенные в нём.\n3.2 — Арендатор обязан подтвердить, что соответствует установленным требованиям, в том числе иметь прописку на территории Республики сроком не менее 3 лет, а также обладает действующим водительским удостоверением.\n3.3 — Арендатор обязан использовать транспортное средство в течение согласованного срока.\n3.4 — Арендатор обязан поддерживать связь с арендодателем на протяжении всего срока аренды и в течение 3 календарных дней после возврата автомобиля.\n3.5 — При взятии автомобиля в аренду арендатор подтверждает, что ознакомлен с правилами предоставления транспортных средств в аренду, тарифами, порядком внесения и возврата залога, а также иными локальными актами арендодателя, и обязуется их соблюдать.\n3.6 — Арендатор обязан брать автомобиль в аренду раз в неделю, дабы не занимать место в организации.\n3.7 — Арендатор может покинуть организацию в любой момент."},
+    {h:"4. Сотрудникам разрешено", t:"4.1 — Сотруднику любого ранга разрешено отказаться от выдачи автомобиля при наличии объективных оснований, предусмотренных данным уставом.\n4.2 — Сотруднику любого ранга разрешено инициировать внесение арендатора в чёрный список при серьёзных нарушениях — с предоставлением доказательств на рассмотрение старшего состава.\n4.3 — Сотрудник любого ранга вправе кикнуть арендатора из организации, если тот нарушает правило 3.6 данного устава.\n4.4 — Сотруднику любого ранга разрешено использовать обращение на «ты» в общении с арендатором исключительно в случае, если арендатор первым перешёл на неформальное обращение.\n4.5 — Сотрудник любого ранга вправе отказать в предоставлении услуг, если арендатор ведёт себя неадекватно (хамит).\n4.6 — Сотруднику старшего состава разрешено огласовать индивидуальные условия аренды (скидки, размер залога).\n4.7 — Сотруднику руководящего состава разрешено проводить служебные разбирательства по жалобам клиентов и инцидентам, налагать дисциплинарные взыскания на сотрудников.\n4.8 — Сотруднику руководящего состава разрешено заключать соглашения о сотрудничестве с другими частными организациями по одобрению владельца."},
+    {h:"5. Сотруднику запрещено", t:"5.1 — Сотруднику любого ранга запрещено нарушать обязанности, прописанные в данном уставе.\n5.2 — Сотруднику любого ранга запрещено отказывать в оказании услуги. Исключение: неадекватное поведение арендатора.\n5.3 — Сотруднику любого ранга запрещено предоставлять услуги гражданам, находящимся в чёрном списке организации.\n5.4 — Сотруднику любого ранга запрещено передавать третьим лицам сведения о клиентах, суммах сделок, статусах авто, внутренних отчётах.\n5.5 — Сотруднику любого ранга запрещено применять угрозы, оскорбления, грубость и любые формы давления на клиентов.\n5.6 — Сотруднику любого ранга запрещено нарушать правила официальных чатов организации.\n5.7 — Сотруднику младшего ранга запрещено самовольно изменять тарифы, делать «персональные скидки» и удерживать суммы сверх установленных правил. Любые корректировки стоимости возможны только по согласованию со старшим составом или руководством организации.\n5.8 — Сотруднику младшего состава запрещено самостоятельно вносить игроков в чёрный список. Внесение возможно только по решению старшего состава на основании доказательств."},
+    {h:"6. Залог", t:"6.1 — Залог за аренду транспортного средства устанавливается в фиксированном размере индивидуально для каждого автомобиля.\n6.2 — Если арендатор самостоятельно решает вернуть автомобиль раньше оговорённого срока, уплаченная сумма не возвращается.\n6.3 — В случае форс-мажорных обстоятельств, из-за которых срок аренды сокращается, организация возвращает денежные средства за неиспользованный период.\n6.4 — Залог не возвращается, если при возврате автомобиля объём повреждений превышает 10%.\n6.5 — Залог не возвращается, если при возврате грузового транспортного средства объём оставшегося топлива существенно ниже того, который был зафиксирован при передаче автомобиля арендатору.\n6.6 — Залог не возвращается, если после возврата автомобиля арендатор не выходит на связь в течение трёх суток.\n6.7 — Залог не возвращается, если по окончании срока аренды арендатор ограничит доступ к личным сообщениям в социальной сети, через которую осуществлялась коммуникация с менеджером."}
+  ],
+  conditions: [
+    {h:"Условия аренды автомобилей", t:"1. Арендатор должен иметь прописку на территории Республики сроком не менее трёх лет.\n2. Минимальный срок аренды автомобиля — от 2 дней.\n3. Для аренды по тарифу установлен минимальный срок — от 7 дней.\n4. Если по возвращении более 2 автомобилей (независимо от тарифа) повреждения каждого превышают 75%, арендатор вносится в чёрный список организации."},
+    {h:"Залог", t:"1. Залог за аренду транспортного средства устанавливается в фиксированном размере индивидуально для каждого автомобиля.\n2. Если арендатор самостоятельно решает вернуть автомобиль раньше оговорённого срока, уплаченная сумма не возвращается.\n3. В случае форс-мажорных обстоятельств, из-за которых срок аренды сокращается, организация возвращает денежные средства за неиспользованный период.\n4. Если возвращаемый автомобиль находится в розыске, с арендатора удерживается 50% суммы залога в качестве компенсации за причинённые неудобства."},
+    {h:"Залог не возвращается", t:"1. Если при возврате автомобиля объём повреждений превышает 10%.\n2. Если при возврате грузового транспортного средства объём оставшегося топлива существенно ниже того, который был зафиксирован при передаче автомобиля арендатору.\n3. Если по окончании срока аренды арендатор ограничит доступ к личным сообщениям в социальной сети, через которую осуществлялась коммуникация с менеджером."},
+    {h:"Порядок действий", t:"1. Необходимо приехать в офис аренды Has Auto, находящийся по адресу: г. Приволжск, улица Победы, 17 (за гостиницей «Кварт»), карта местонахождения и входа указана ниже, для получения консультации и помощи при выборе тарифа аренды автомобилей, а также для принятия приглашения в организацию.\n2. Оплатить сумму согласно выбранному вами тарифу менеджеру компании Has Auto. Важно! Если вы выбираете несколько тарифов сразу, оплата происходит по очереди!\n3. Принять во владение автомобиль.\n4. Вы должны брать авто в аренду хотя бы раз в неделю, чтобы не занимать слот для людей, которые тоже хотят арендовать автомобиль, но не могут, потому что вы заняли слот в организации. В противном случае мы будем вынуждены кикнуть вас из компании.\n5. В любое время вы можете самостоятельно покинуть организацию."}
+  ],
+  office: { addr: "г. Приволжск, улица Победы, 17 (за гостиницей «Кварт»)", mapImg: "" },
+  assortment: [
+    {img:"", name:"Sultan", chars:"Спорткупе • 4 места • полный привод", dep:""},
+    {img:"", name:"Landstalker", chars:"Внедорожник • 4 места • полный привод", dep:""},
+    {img:"", name:"Burrito", chars:"Минивэн • 4 места • задний привод", dep:""},
+    {img:"", name:"Sabre", chars:"Маскл-кар • 2 места • задний привод", dep:""}
+  ],
+  tariffs: [
+    {name:"Эконом", price:"", dep:"", desc:"Простые и надёжные автомобили на каждый день.", cars:[
+      {img:"", name:"Emperor", chars:"Седан • 4 места • задний привод"},
+      {img:"", name:"Willard", chars:"Седан • 4 места • задний привод"},
+      {img:"", name:"Premier", chars:"Седан • 4 места • задний привод"},
+      {img:"", name:"Esperanto", chars:"Седан • 4 места • передний привод"},
+      {img:"", name:"Greenwood", chars:"Седан • 4 места • задний привод"}
+    ]},
+    {name:"Комфорт", price:"", dep:"", desc:"Удобные седаны бизнес-класса для поездок с комфортом.", cars:[
+      {img:"", name:"Washington", chars:"Седан бизнес-класса • 4 места • задний привод"},
+      {img:"", name:"Elegant", chars:"Седан • 4 места • задний привод"},
+      {img:"", name:"Intruder", chars:"Седан • 4 места • задний привод"},
+      {img:"", name:"Primo", chars:"Седан • 4 места • передний привод"},
+      {img:"", name:"Stafford", chars:"Седан представительского класса • 4 места"}
+    ]},
+    {name:"Премиум", price:"", dep:"", desc:"Мощные спорткары для тех, кто ценит скорость и статус.", cars:[
+      {img:"", name:"Infernus", chars:"Суперкар • 2 места • задний привод"},
+      {img:"", name:"Cheetah", chars:"Суперкар • 2 места • задний привод"},
+      {img:"", name:"Turismo", chars:"Суперкар • 2 места • задний привод"},
+      {img:"", name:"Bullet", chars:"Спорткар • 2 места • задний привод"},
+      {img:"", name:"Super GT", chars:"Спорткар • 2 места • задний привод"}
+    ]}
+  ],
+  staff: [
+    {nick:"", role:"Генеральный директор"},
+    {nick:"", role:"Заместитель генерального директора"},
+    {nick:"", role:"Главный менеджер"},
+    {nick:"", role:"Менеджер"}
+  ],
+  hire: {
+    cond: "1. Иметь прописку на территории Республики сроком не менее пяти лет (5 ур).\n2. RP-никнейм в формате «Имя_Фамилия» с полным именем.\n3. Для трудоустройства требуется заполнить форму ниже:\nhttps://docs.google.com/forms/d/1fcnTJEcGYzAT_6x3NPMVECskxDIfw31vt_6bJ5ZU_TM/edit\nВ течение 24 часов форма будет рассмотрена. Если вы нам подходите, генеральный директор или его заместитель свяжется с вами в социальной сети ВКонтакте.",
+    salary: "Заработная плата выплачивается в конце месяца путём перечисления на банковский счёт сотрудника.\nПри увольнении (независимо от того, в начале, середине или конце месяца это произошло) все невыплаченные суммы будут выплачены в течение 7 календарных дней после даты увольнения.\nВ рамках установленной схемы выплат сумма, начисляемая за оказанные услуги, распределяется следующим образом:\n20 000 от сделки остаются менеджеру, который присутствовал на сделке.\nОставшаяся сумма делится между организацией и сотрудником в следующем порядке: 70% — начисляется сотруднику (исполнителю), 30% — остаётся в распоряжении организации.\nС некоторыми сотрудниками процентное соотношение, по договорённости, может снизиться до 50/50."
+  },
+  reviews: []
+};
+
+let D = load(), admin = false;
+
+function load(){
+  try{
+    const s = localStorage.getItem(KEY);
+    if(s){ return Object.assign(JSON.parse(JSON.stringify(defaults)), JSON.parse(s)); }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(defaults));
+}
+let _pulling = false;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} if(!_pulling) cloudPush(); }
+function esc(s){ const d = document.createElement("div"); d.textContent = String(s==null?"":s); return d.innerHTML; }
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.opacity = 0; }, 2200); }
+function ln(s){ return esc(s).replace(/\n/g,"<br>"); }
+
+/* ---------- навигация ---------- */
+const PAGES = [
+  {id:"home", label:"Главная"},
+  {id:"charter", label:"Устав и условия"},
+  {id:"assortment", label:"Ассортимент"},
+  {id:"tariffs", label:"Тарифы"},
+  {id:"staff", label:"Сотрудники"},
+  {id:"hire", label:"Трудоустройство"},
+  {id:"contacts", label:"Связь с нами"},
+  {id:"reviews", label:"Отзывы"}
+];
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+  document.getElementById("page-"+id).classList.add("on");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.id===id));
+  if(history.replaceState) history.replaceState(null,"","#"+id);
+  window.scrollTo({top:0});
+  revealInit();
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("#nav button");
+  if(b) showPage(b.dataset.id);
+});
+window.addEventListener("hashchange", ()=>{
+  const id = location.hash.replace("#","");
+  if(PAGES.some(p=>p.id===id)) showPage(id);
+});
+
+/* ---------- модальное окно ---------- */
+function openModal(title, fields, onSave, delLabel){
+  const box = document.getElementById("modalBox");
+  let h = "<h3>"+esc(title)+"</h3>";
+  fields.forEach(f=>{
+    h += '<div class="field"><label>'+esc(f.label)+'</label>';
+    if(f.type==="textarea") h += '<textarea data-k="'+f.k+'" placeholder="'+esc(f.ph||"")+'">'+esc(f.val||"")+"</textarea>";
+    else h += '<input type="text" data-k="'+f.k+'" value="'+esc(f.val||"")+'" placeholder="'+esc(f.ph||"")+'">';
+    h += "</div>";
+  });
+  h += '<div class="modal-actions"><button class="btn" id="mSave">Сохранить</button><button class="btn ghost" id="mCancel">Отмена</button>';
+  if(delLabel) h += '<button class="btn danger" id="mDel">'+esc(delLabel)+"</button>";
+  h += "</div>";
+  box.innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+  box.querySelector("input,textarea").focus();
+  document.getElementById("mSave").onclick = ()=>{
+    const vals = {};
+    box.querySelectorAll("[data-k]").forEach(i=>vals[i.dataset.k] = i.value.trim());
+    onSave(vals);
+    closeModal();
+  };
+  document.getElementById("mCancel").onclick = closeModal;
+  if(delLabel) document.getElementById("mDel").onclick = ()=>{ closeModal(); onSave(null); };
+}
+function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+document.getElementById("modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* ---------- фотографии авто ---------- */
+
+const IMGS = [];
+function iidx(u){ return IMGS.push(u) - 1; }
+function applyImgs(){
+  document.querySelectorAll("img[data-imgidx]").forEach(el=>{
+    const u = IMGS[+el.dataset.imgidx];
+    if(u) el.src = u;
+  });
+}
+const CAR_SVG = '<svg viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg" fill="#17c3b2"><path d="M6 28l3-9c.6-1.8 2-3 3.9-3h2.6l4-6.4c.8-1.3 2.2-2 3.7-2h17.6c1.5 0 2.9.7 3.7 2l4 6.4h3.1c1.9 0 3.3 1.2 3.9 3l3 9v6a2 2 0 0 1-2 2h-4a5 5 0 0 1-10 0H22a5 5 0 0 1-10 0H8a2 2 0 0 1-2-2v-6z" opacity=".9"/><circle cx="17" cy="34" r="4" fill="#0b0d10" stroke="#17c3b2" stroke-width="2"/><circle cx="47" cy="34" r="4" fill="#0b0d10" stroke="#17c3b2" stroke-width="2"/></svg>';
+function carPhoto(item){
+  if(item.img) return '<div class="ph"><img alt="'+esc(item.name)+'" data-imgidx="'+iidx(item.img)+'"></div>';
+  return '<div class="ph">'+CAR_SVG+"</div>";
+}
+const MAP_SVG = '<svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" style="background:#0f1319"><rect width="760" height="380" fill="#0f1319"/><rect x="40" y="52" width="680" height="60" rx="6" fill="#232b34"/><text x="60" y="88" fill="#8fa0ae" font-size="20" font-family="PT Sans, Arial">ул. Победы</text><rect x="470" y="150" width="170" height="90" rx="8" fill="#2a3441" stroke="#43505f"/><text x="487" y="186" fill="#cdd6de" font-size="18" font-family="PT Sans, Arial">Гостиница</text><text x="510" y="210" fill="#cdd6de" font-size="22" font-weight="bold" font-family="PT Sans, Arial">«Кварт»</text><rect x="150" y="180" width="180" height="110" rx="8" fill="#134e48" stroke="#17c3b2" stroke-width="2.5"/><text x="178" y="222" fill="#2dd4bf" font-size="22" font-weight="bold" font-family="PT Sans, Arial">HAS AUTO</text><text x="178" y="248" fill="#9fd8d1" font-size="16" font-family="PT Sans, Arial">офис аренды</text><text x="150" y="316" fill="#5f7280" font-size="15" font-family="PT Sans, Arial">ул. Победы, 17 — вход со двора, за гостиницей «Кварт»</text><path d="M340 282 L420 230" stroke="#17c3b2" stroke-width="3" stroke-dasharray="7 6"/><circle cx="425" cy="226" r="6" fill="#17c3b2"/></svg>';
+function mapBlock(){
+  const img = D.office.mapImg ? '<img alt="Карта: '+esc(D.office.addr)+'" data-imgidx="'+iidx(D.office.mapImg)+'" style="width:100%;display:block">' : MAP_SVG;
+  return '<div class="mapbox">'+img+'<div style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>'+esc(D.office.addr)+'</span><button class="btn mini ghost editonly" data-act="editMap">Заменить фото карты</button></div></div>';
+}
+function revealInit(){
+  const els = document.querySelectorAll(".page.on .reveal:not(.pre):not(.in)");
+  if(!("IntersectionObserver" in window)) return;
+  els.forEach(e=>e.classList.add("pre"));
+  const io = new IntersectionObserver(en=>{ en.forEach(x=>{ if(x.isIntersecting){ x.target.classList.remove("pre"); x.target.classList.add("in"); io.unobserve(x.target); } }); });
+  els.forEach(e=>io.observe(e));
+}
+</script>
+<script>
+"use strict";
+const LOGO = "data:image/jpeg;base64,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";
+
+/* ================= РЕНДЕР СТРАНИЦ ================= */
+function renderNav(){
+  document.getElementById("nav").innerHTML = PAGES.map(p=>'<button data-id="'+p.id+'">'+p.label+"</button>").join("");
+}
+
+/* ---------- Главная ---------- */
+function renderHome(){
+  const el = document.getElementById("page-home");
+  let h = '<div class="hero">';
+  h += '<div class="hero-logo"><img alt="HAS AUTO — логотип" data-imgidx="'+iidx(LOGO)+'"></div>';
+  h += "<div><span class=\"pill\">MTA Province #6</span><h1>Официальная организация по аренде авто</h1>";
+  h += '<p class="slogan">'+esc(D.home.slogan)+' <button class="btn mini ghost editonly" data-act="editSlogan">Изменить</button></p>';
+  h += "<p>"+ln(D.home.intro)+'</p><button class="btn mini ghost editonly" data-act="editIntro">Изменить описание</button></div></div>';
+  h += '<h2 style="margin-top:34px">Почему выбирают нас</h2><div class="grid cols2">';
+  D.home.reasons.forEach(r=>{ h += '<div class="panel reveal" style="display:flex;gap:12px;align-items:flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex:none"><path d="M4 12l5 5L20 6" stroke="#17c3b2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div>'+esc(r)+"</div></div>"; });
+  h += '</div><button class="btn mini ghost editonly" data-act="editReasons" style="margin-top:12px">Изменить причины</button>';
+  h += '<h2 style="margin-top:34px">Порядок аренды</h2><div class="step-row">';
+  const steps = [
+    ["Выбор авто","Определитесь с моделью и тарифом в разделах «Ассортимент» и «Тарифы»."],
+    ["Заявка","Оставьте заявку менеджеру организации в ВКонтакте."],
+    ["Согласование","Менеджер согласует детали, срок аренды и залог."],
+    ["Получение","Приезжайте в офис, оплачивайте тариф и забирайте ключи."]
+  ];
+  steps.forEach(s=>{ h += '<div class="step reveal"><h3>'+s[0]+"</h3><p>"+s[1]+"</p></div>"; });
+  h += '</div><div style="margin-top:24px"><a class="btn" href="'+RENT_URL+'" target="_blank" rel="noopener">Оставить заявку в ВКонтакте</a></div>';
+  el.innerHTML = h;
+}
+
+/* ---------- Устав и условия ---------- */
+function docSection(arr, i, kind){
+  const s = arr[i];
+  return '<div class="doc panel reveal" style="margin-bottom:14px"><h3>'+esc(s.h)+'<button class="btn mini ghost editonly" data-act="'+kind+'" data-i="'+i+'" style="margin-left:10px">Изменить</button></h3><div>'+ln(s.t)+"</div></div>";
+}
+function renderCharter(){
+  let h = '<h1>Устав и условия</h1><p class="lead">Нормативные документы организации Has Auto.</p>';
+  h += '<h2 style="margin-top:22px">Устав организации</h2>';
+  D.charter.forEach((s,i)=>{ h += docSection(D.charter, i, "editCharter"); });
+  h += '<button class="btn mini ghost editonly" data-act="addCharter" style="margin:6px 0 30px">Добавить раздел устава</button>';
+  h += "<h2>Условия аренды</h2>";
+  D.conditions.forEach((s,i)=>{ h += docSection(D.conditions, i, "editCond"); });
+  h += '<button class="btn mini ghost editonly" data-act="addCond" style="margin:6px 0 22px">Добавить раздел условий</button>';
+  h += '<h2>Наш офис</h2><p>'+esc(D.office.addr)+'</p>' + mapBlock();
+  document.getElementById("page-charter").innerHTML = h;
+}
+
+/* ---------- Ассортимент ---------- */
+function renderAssortment(){
+  const el = document.getElementById("page-assortment");
+  let h = '<h1>Ассортимент</h1><p class="lead">Автомобили, доступные для аренды. Точный размер залога уточняйте у менеджера.</p>';
+  h += '<button class="btn editonly" data-act="addCar" style="margin:0 0 16px">Добавить авто</button><div class="grid cols3">';
+  if(!D.assortment.length) h += '<p class="muted">Карточек пока нет — персонал может добавить их в режиме редактирования.</p>';
+  D.assortment.forEach((c,i)=>{
+    h += '<div class="card reveal">'+carPhoto(c)+"<h3>"+esc(c.name)+"</h3>";
+    h += '<div class="muted" style="font-size:14.5px">'+esc(c.chars)+"</div>";
+    h += '<div class="kv">Залог: <b>'+(c.dep?esc(c.dep):"уточняйте у менеджера")+"</b></div>";
+    h += '<div class="card-actions"><a class="btn" href="'+RENT_URL+'" target="_blank" rel="noopener">Арендовать</a>';
+    h += '<button class="btn mini ghost editonly" data-act="editCar" data-i="'+i+'">Изменить</button><button class="btn mini danger editonly" data-act="delCar" data-i="'+i+'">Удалить</button></div></div>';
+  });
+  h += "</div>";
+  el.innerHTML = h;
+}
+
+/* ---------- Тарифы ---------- */
+function renderTariffs(){
+  let h = '<h1>Тарифы</h1><p class="lead">Стоимость тарифа и залог указываются персоналом — выберите подходящий вариант и оставьте заявку.</p>';
+  h += '<button class="btn editonly" data-act="addTariff" style="margin:0 0 16px">Добавить тариф</button>';
+  D.tariffs.forEach((t,i)=>{
+    h += '<div class="panel reveal" style="margin-bottom:22px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">';
+    h += '<div><h2 style="margin:0">'+esc(t.name)+"</h2><p class=\"muted\" style=\"margin:6px 0 0\">"+esc(t.desc||"")+"</p></div>";
+    h += '<div style="text-align:right"><div class="price">'+(t.price?esc(t.price):"цена уточняется")+'</div><div class="muted" style="font-size:14px">Залог: '+(t.dep?esc(t.dep):"уточняйте у менеджера")+"</div></div></div>";
+    h += '<div style="margin:12px 0"><button class="btn mini ghost editonly" data-act="editTariff" data-i="'+i+'">Изменить тариф</button><button class="btn mini danger editonly" data-act="delTariff" data-i="'+i+'">Удалить тариф</button></div>';
+    h += '<div class="grid cols3" style="margin-top:10px">';
+    t.cars.forEach((c,j)=>{
+      h += '<div class="card">'+carPhoto(c)+"<h3>"+esc(c.name)+"</h3>";
+      h += '<div class="muted" style="font-size:14.5px">'+esc(c.chars)+"</div>";
+      h += '<div class="card-actions"><button class="btn mini ghost editonly" data-act="editTariffCar" data-i="'+i+'" data-j="'+j+'">Изменить</button><button class="btn mini danger editonly" data-act="delTariffCar" data-i="'+i+'" data-j="'+j+'">Удалить</button></div></div>';
+    });
+    h += "</div>";
+    h += '<button class="btn mini ghost editonly" data-act="addTariffCar" data-i="'+i+'" style="margin-top:12px">Добавить авто в тариф</button>';
+    h += '<div class="card-actions" style="margin-top:16px"><a class="btn" href="'+RENT_URL+'" target="_blank" rel="noopener">Арендовать — тариф «'+esc(t.name)+'»</a></div>';
+    h += "</div>";
+  });
+  document.getElementById("page-tariffs").innerHTML = h;
+}
+
+/* ---------- Сотрудники ---------- */
+function renderStaff(){
+  let h = '<h1>Сотрудники</h1><p class="lead">Команда организации Has Auto.</p>';
+  h += '<button class="btn editonly" data-act="addStaff" style="margin:0 0 16px">Добавить сотрудника</button><div class="grid cols3">';
+  if(!D.staff.length) h += '<p class="muted">Список пока пуст.</p>';
+  D.staff.forEach((s,i)=>{
+    h += '<div class="card reveal"><h3 style="margin:0">'+(s.nick?esc(s.nick):'<span class="muted">— ник указывается персоналом —</span>')+"</h3>";
+    h += '<div class="pill" style="align-self:flex-start">'+esc(s.role)+"</div>";
+    h += '<div class="card-actions"><button class="btn mini ghost editonly" data-act="editStaff" data-i="'+i+'">Изменить</button><button class="btn mini danger editonly" data-act="delStaff" data-i="'+i+'">Удалить</button></div></div>';
+  });
+  h += "</div>";
+  document.getElementById("page-staff").innerHTML = h;
+}
+
+/* ---------- Трудоустройство ---------- */
+function renderHire(){
+  let h = '<h1>Трудоустройство</h1>';
+  h += '<div class="doc panel reveal"><h3>Условия для трудоустройства<button class="btn mini ghost editonly" data-act="editHire" style="margin-left:10px">Изменить</button></h3><div>'+ln(D.hire.cond)+"</div></div>";
+  h += '<div class="doc panel reveal" style="margin-top:14px"><h3>Зарплата сотрудников</h3><div>'+ln(D.hire.salary)+"</div></div>";
+  h += '<div class="panel reveal" style="margin-top:14px"><h3>Форма заявки на трудоустройство</h3>';
+  h += '<form id="hireForm"><div class="field"><label>Игровой никнейм</label><input type="text" id="hfNick" required placeholder="Имя_Фамилия"></div>';
+  h += '<div class="field"><label>Игровой уровень</label><input type="text" id="hfLvl" required placeholder="Например: 12"></div>';
+  h += '<div class="field"><label>Страница ВКонтакте</label><input type="url" id="hfVk" required placeholder="https://vk.ru/..."></div>';
+  h += '<div class="field"><label>Описание авто (модель, стейджи, винил)</label><textarea id="hfCar" required placeholder="Модель, стейджи, винил"></textarea></div>';
+  h += '<div class="form-note">Нажмите «Отправить заявку» — текст заявки скопируется в буфер обмена, после чего отправьте его менеджеру в личные сообщения.</div>';
+  h += '<div style="margin-top:12px"><button class="btn" type="submit">Отправить заявку</button> <a class="btn ghost" href="'+RENT_URL+'" target="_blank" rel="noopener">Написать менеджеру</a></div>';
+  h += '<div class="ok-msg" id="hfOk" style="display:none"></div></form></div>';
+  document.getElementById("page-hire").innerHTML = h;
+  const form = document.getElementById("hireForm");
+  form.addEventListener("submit", e=>{
+    e.preventDefault();
+    const text = "Заявка на трудоустройство в HAS Auto\nИгровой никнейм: "+document.getElementById("hfNick").value.trim()+"\nИгровой уровень: "+document.getElementById("hfLvl").value.trim()+"\nСтраница ВКонтакте: "+document.getElementById("hfVk").value.trim()+"\nОписание авто (модель, стейджи, винил): "+document.getElementById("hfCar").value.trim();
+    const done = ok=>{
+      const m = document.getElementById("hfOk");
+      m.style.display = "block";
+      m.textContent = ok ? "Заявка скопирована — вставьте её в личные сообщения менеджеру." : "Не удалось скопировать автоматически — выделите и скопируйте текст: " + text;
+    };
+    let copied = false;
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ copied = document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    if(!copied && navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(false));
+    } else done(copied);
+  });
+}
+
+/* ---------- Связь с нами ---------- */
+const LINKS = [
+  {u:"https://vk.ru/hasauto", t:"Сообщество ВКонтакте", s:"Новости, объявления и общение с командой", ic:"vk"},
+  {u:"https://t.me/hasauto_6", t:"Телеграм-канал", s:"Быстрые уведомления и анонсы", ic:"tg"},
+  {u:RENT_URL, t:"Обратная связь", s:"Личные сообщения менеджеру в ВКонтакте", ic:"msg"}
+];
+function icSvg(kind){
+  if(kind==="vk") return '<svg width="34" height="34" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="8" fill="none" stroke="#17c3b2" stroke-width="2"/><text x="17" y="22" text-anchor="middle" fill="#2dd4bf" font-size="13" font-weight="bold" font-family="PT Sans, Arial">VK</text></svg>';
+  if(kind==="tg") return '<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="15" stroke="#17c3b2" stroke-width="2"/><path d="M8 17l17-7-4 14-5-4-3 4-1-6z" fill="#2dd4bf"/></svg>';
+  return '<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="3" y="6" width="28" height="20" rx="6" stroke="#17c3b2" stroke-width="2"/><path d="M11 26l-2 5 7-5" fill="#2dd4bf"/><circle cx="12" cy="16" r="1.8" fill="#2dd4bf"/><circle cx="17" cy="16" r="1.8" fill="#2dd4bf"/><circle cx="22" cy="16" r="1.8" fill="#2dd4bf"/></svg>';
+}
+function renderContacts(){
+  let h = '<h1>Связь с нами</h1><p class="lead">Будем рады ответить на любые вопросы по аренде.</p><ul class="linklist" style="max-width:620px">';
+  LINKS.forEach(l=>{ h += '<li><a href="'+l.u+'" target="_blank" rel="noopener">'+icSvg(l.ic)+'<span><span class="li-t">'+l.t+'</span><br><span class="li-s">'+l.s+"</span></span></a></li>"; });
+  h += "</ul>";
+  document.getElementById("page-contacts").innerHTML = h;
+}
+
+/* ---------- Отзывы ---------- */
+function renderReviews(){
+  const el = document.getElementById("page-reviews");
+  let h = '<h1>Отзывы</h1><p class="lead">Оставьте отзыв о работе организации — анонимно, без регистрации.</p>';
+  const n = D.reviews.length;
+  if(n){
+    const avg = (D.reviews.reduce((a,r)=>a+ (+r.stars||0),0)/n).toFixed(1);
+    const fill = Math.round(+avg)||0;
+    h += '<div class="avgline"><span class="avgnum">'+avg+'</span><span style="color:var(--acc2);letter-spacing:2px;font-size:24px">'+"★".repeat(fill)+'</span><span style="color:#3a424b;letter-spacing:2px;font-size:24px">'+"★".repeat(5-fill)+'</span><span class="muted">'+n+" "+plural(n)+"</span></div>";
+  }
+  h += '<div class="panel reveal" style="max-width:620px"><h3>Новый отзыв</h3>';
+  h += '<div class="field"><label>Ваша оценка</label><div class="stars" id="starPick">'+[1,2,3,4,5].map(i=>'<button type="button" data-s="'+i+'" title="'+i+'">&#9733;</button>').join("")+'</div></div>';
+  h += '<div class="field"><label>Ваше имя (необязательно — без имени отзыв будет анонимным)</label><input type="text" id="rvName" placeholder="Анонимно"></div>';
+  h += '<div class="field"><label>Отзыв</label><textarea id="rvText" placeholder="Расскажите о вашем опыте аренды"></textarea></div>';
+  h += '<button class="btn" id="rvSend">Отправить отзыв</button><div class="ok-msg" id="rvOk" style="display:none"></div></div>';
+  h += '<h3 style="margin-top:28px">Отзывы клиентов</h3><div class="grid" style="grid-template-columns:1fr;max-width:720px">';
+  if(!n) h += '<p class="muted">Пока нет ни одного отзыва — станьте первым!</p>';
+  D.reviews.slice().reverse().forEach(r=>{
+    h += '<div class="review reveal"><div class="rr-top"><span class="rr-stars">'+"★".repeat(r.stars)+"<span>"+"★".repeat(5-r.stars)+"</span>"+'</span><span class="muted" style="font-size:13px">'+esc(r.name||"Анонимно")+(admin?'<button class="btn mini danger editonly" data-act="delReview" data-ts="'+r.ts+'" style="margin-left:10px">Удалить</button>':"")+"</span></div>";
+    h += '<p class="rr-text">'+esc(r.text)+"</p></div>";
+  });
+  h += "</div>";
+  el.innerHTML = h;
+  let pick = 0;
+  el.querySelectorAll("#starPick button").forEach(b=>{
+    b.onclick = ()=>{ pick = +b.dataset.s; el.querySelectorAll("#starPick button").forEach(x=>x.classList.toggle("lit", +x.dataset.s<=pick)); };
+  });
+  document.getElementById("rvSend").onclick = ()=>{
+    const text = document.getElementById("rvText").value.trim();
+    const name = document.getElementById("rvName").value.trim();
+    const ok = document.getElementById("rvOk");
+    if(!pick){ ok.style.display="block"; ok.style.color="#e05a5a"; ok.textContent = "Поставьте оценку от 1 до 5 звёзд."; return; }
+    if(!text){ ok.style.display="block"; ok.style.color="#e05a5a"; ok.textContent = "Напишите текст отзыва."; return; }
+    D.reviews.push({stars:pick, name:name, text:text, ts:Date.now()});
+    save(); ok.style.display="block"; ok.style.color="";
+    ok.textContent = "Спасибо! Отзыв опубликован.";
+    setTimeout(()=>{ renderReviews(); }, 900);
+  };
+}
+function plural(n){ const m = n%10, h = n%100; if(m===1 && h!==11) return "отзыв"; if(m>=2 && m<=4 && (h<12||h>14)) return "отзыва"; return "отзывов"; }
+
+/* ================= ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ================= */
+let cloudUrl = (typeof CLOUD_URL === "string" && CLOUD_URL) ? CLOUD_URL : "";
+try{ if(!cloudUrl) cloudUrl = localStorage.getItem(KEY+"_cloud") || ""; }catch(e){}
+let cloudTs = 0;
+try{ cloudTs = +(localStorage.getItem(KEY+"_cts")||0); }catch(e){}
+let pushTimer = null;
+
+function cloudEndpoint(){ return cloudUrl.replace(/\/+$/,"") + "/site.json"; }
+function cloudStripPass(d){ const c = Object.assign({}, d); delete c.pass; return c; }
+function updateCloudBar(){
+  const s = document.getElementById("cloudInfo");
+  if(s) s.textContent = "Режим персонала активен — изменения сохраняются " + (cloudUrl ? "в облаке и видны всем" : "в этом браузере (облако не подключено)");
+  const b = document.getElementById("cloudBtn");
+  if(b) b.textContent = cloudUrl ? "Облако: вкл." : "Облако";
+}
+function cloudPush(){
+  if(!cloudUrl || _pulling) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>{
+    const ts = Date.now();
+    fetch(cloudEndpoint(), {method:"PUT", body: JSON.stringify({updated: ts, data: cloudStripPass(D)})})
+      .then(r=>{
+        if(r.ok){ cloudTs = ts; try{ localStorage.setItem(KEY+"_cts", String(ts)); }catch(e){} }
+      })
+      .catch(()=>{});
+  }, 1500);
+}
+function cloudApply(remote){
+  _pulling = true;
+  try{
+    const localPass = D.pass;
+    D = Object.assign(JSON.parse(JSON.stringify(defaults)), remote.data || {});
+    D.pass = localPass || D.pass;
+    try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
+    cloudTs = remote.updated || Date.now();
+    try{ localStorage.setItem(KEY+"_cts", String(cloudTs)); }catch(e){}
+    renderAll(); showPage(current);
+  } finally { _pulling = false; }
+}
+function cloudPull(){
+  if(!cloudUrl) return;
+  fetch(cloudEndpoint() + "?t=" + Date.now())
+    .then(r=> r.ok ? r.json() : null)
+    .then(j=>{
+      if(j && j.data && (j.updated||0) > cloudTs){
+        if(document.getElementById("modal").classList.contains("on")) return;
+        cloudApply(j);
+      }
+    })
+    .catch(()=>{});
+}
+function connectCloud(url){
+  cloudUrl = url.replace(/\/+$/,"");
+  try{ localStorage.setItem(KEY+"_cloud", cloudUrl); }catch(e){}
+  const ts = Date.now();
+  return fetch(cloudEndpoint(), {method:"PUT", body: JSON.stringify({updated: ts, data: cloudStripPass(D)})})
+    .then(r=>{
+      if(!r.ok) throw new Error("bad status");
+      cloudTs = ts; try{ localStorage.setItem(KEY+"_cts", String(ts)); }catch(e){}
+      updateCloudBar();
+      return true;
+    });
+}
+document.getElementById("cloudBtn").onclick = ()=>{
+  openModal("Облачная синхронизация", [
+    {k:"url", label:"Адрес базы данных Firebase (см. инструкцию от разработчика сайта). Например: https://hasauto-xxxxx-default-rtdb.europe-west1.firebasedatabase.app — вставьте адрес целиком, без слэша на конце", type:"text", val:cloudUrl, ph:"https://ваш-проект-default-rtdb.firebaseio.com"}
+  ], v=>{
+    if(!v.url){ toast("Адрес не заполнен — облако не подключено"); return; }
+    connectCloud(v.url)
+      .then(()=>{ toast("Данные выгружены в облако"); offerCloudFile(); })
+      .catch(()=>toast("Нет связи с облаком: проверьте адрес и правила базы"));
+  });
+};
+function offerCloudFile(){
+  fetch(location.href).then(r=>r.text()).then(text=>{
+    const marker = 'const CLOUD_URL = "";';
+    if(text.indexOf(marker) < 0) throw new Error("marker");
+    const out = text.replace(marker, 'const CLOUD_URL = "' + cloudUrl + '";');
+    const blob = new Blob([out], {type:"text/html"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "has_auto.html";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    toast("Скачан сайт с встроенным адресом облака — загрузите его на хостинг");
+  }).catch(()=>{
+    toast("Откройте сайт по ссылке http и повторите, чтобы скачать файл с адресом");
+  });
+}
+
+/* ================= РЕЖИМ ПЕРСОНАЛА ================= */
+let current = "home";
+const _showPage = showPage;
+showPage = function(id){ current = id; _showPage(id); };
+
+const adminBtn = document.getElementById("adminBtn");
+adminBtn.onclick = ()=>{
+  if(admin){ setAdmin(false); toast("Режим персонала выключен"); return; }
+  const p = prompt("Введите пароль персонала:");
+  if(p === null) return;
+  if(p === D.pass){ setAdmin(true); toast("Режим персонала включён"); }
+  else toast("Неверный пароль");
+};
+function setAdmin(v){
+  admin = v;
+  document.body.classList.toggle("admin", v);
+  adminBtn.textContent = v ? "Персонал: выкл." : "Режим персонала";
+  document.getElementById("adminbar").style.display = v ? "flex" : "none";
+  renderAll(); showPage(current);
+}
+document.getElementById("exitBtn").onclick = ()=>{ setAdmin(false); toast("Вы вышли из режима персонала"); };
+document.getElementById("passBtn").onclick = ()=>{
+  const p = prompt("Новый пароль персонала:");
+  if(!p) return;
+  D.pass = p; save(); toast("Пароль обновлён");
+};
+document.getElementById("expBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(D, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "has_auto_data.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("impBtn").onclick = ()=> document.getElementById("impFile").click();
+document.getElementById("impFile").onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const d = JSON.parse(r.result); D = Object.assign(JSON.parse(JSON.stringify(defaults)), d); save(); renderAll(); showPage(current); toast("Данные импортированы"); }catch(err){ toast("Ошибка импорта: некорректный файл"); } };
+  r.readAsText(f);
+};
+
+/* ================= ДЕЙСТВИЯ РЕДАКТИРОВАНИЯ ================= */
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]");
+  if(!b) return;
+  const act = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j;
+  if(act==="editSlogan") openModal("Слоган", [{k:"slogan", label:"Текст слогана", type:"text", val:D.home.slogan}], v=>{ D.home.slogan = v.slogan; after(); });
+  else if(act==="editIntro") openModal("Описание организации", [{k:"intro", label:"Текст", type:"textarea", val:D.home.intro}], v=>{ D.home.intro = v.intro; after(); });
+  else if(act==="editReasons") openModal("Причины выбрать нас", [{k:"r", label:"По одной причине в строке", type:"textarea", val:D.home.reasons.join("\n")}], v=>{ D.home.reasons = v.r.split("\n").map(x=>x.trim()).filter(Boolean); after(); });
+  else if(act==="editCharter"||act==="addCharter"){
+    const s = act==="editCharter" ? D.charter[i] : {h:"Новый раздел", t:""};
+    openModal(act==="editCharter"?"Раздел устава":"Новый раздел устава",
+      [{k:"h", label:"Заголовок раздела", type:"text", val:s.h},{k:"t", label:"Текст пунктов (каждый пункт с новой строки)", type:"textarea", val:s.t}],
+      v=>{ if(act==="editCharter"){ Object.assign(D.charter[i], v); } else D.charter.push(v); after(); }, act==="editCharter"?"Удалить раздел":null);
+  }
+  else if(act==="editCond"||act==="addCond"){
+    const s = act==="editCond" ? D.conditions[i] : {h:"Новый раздел", t:""};
+    openModal(act==="editCond"?"Раздел условий":"Новый раздел условий",
+      [{k:"h", label:"Заголовок раздела", type:"text", val:s.h},{k:"t", label:"Текст пунктов (каждый пункт с новой строки)", type:"textarea", val:s.t}],
+      v=>{ if(act==="editCond"){ Object.assign(D.conditions[i], v); } else D.conditions.push(v); after(); }, act==="editCond"?"Удалить раздел":null);
+  }
+  else if(act==="editMap") openModal("Фото карты", [{k:"mapImg", label:"Ссылка на фото карты (URL). Оставьте пустым — останется схема", type:"text", val:D.office.mapImg}], v=>{ D.office.mapImg = v.mapImg; after(); });
+  else if(act==="addCar"||act==="editCar"){
+    const c = act==="editCar" ? D.assortment[i] : {img:"",name:"",chars:"",dep:""};
+    openModal(act==="editCar"?"Изменить авто":"Новое авто в ассортименте",
+      [{k:"img", label:"Ссылка на фото (URL)", type:"text", val:c.img, ph:"https://..."},
+       {k:"name", label:"Название", type:"text", val:c.name},
+       {k:"chars", label:"Характеристики", type:"textarea", val:c.chars},
+       {k:"dep", label:"Залог", type:"text", val:c.dep}],
+      v=>{ if(act==="editCar"){ Object.assign(D.assortment[i], v); } else D.assortment.push(v); after(); }, act==="editCar"?"Удалить карточку":null);
+  }
+  else if(act==="delCar"){ if(confirm("Удалить авто «"+D.assortment[i].name+"»?")){ D.assortment.splice(i,1); after(); } }
+  else if(act==="addTariff"||act==="editTariff"){
+    const t = act==="editTariff" ? D.tariffs[i] : {name:"",price:"",dep:"",desc:"",cars:[]};
+    openModal(act==="editTariff"?"Тариф «"+t.name+"»":"Новый тариф",
+      [{k:"name", label:"Название тарифа", type:"text", val:t.name},
+       {k:"desc", label:"Описание", type:"text", val:t.desc},
+       {k:"price", label:"Стоимость тарифа", type:"text", val:t.price, ph:"например: 150 000$ за неделю"},
+       {k:"dep", label:"Залог", type:"text", val:t.dep, ph:"например: 50 000$"}],
+      v=>{ if(act==="editTariff"){ Object.assign(D.tariffs[i], v); } else D.tariffs.push(v); after(); }, act==="editTariff"?"Удалить тариф":null);
+  }
+  else if(act==="delTariff"){ if(confirm("Удалить тариф «"+D.tariffs[i].name+"» вместе с машинами?")){ D.tariffs.splice(i,1); after(); } }
+  else if(act==="addTariffCar"||act==="editTariffCar"){
+    const c = act==="editTariffCar" ? D.tariffs[i].cars[j] : {img:"",name:"",chars:""};
+    openModal(act==="editTariffCar"?"Изменить авто":"Новое авто в тарифе",
+      [{k:"img", label:"Ссылка на фото (URL)", type:"text", val:c.img, ph:"https://..."},
+       {k:"name", label:"Название", type:"text", val:c.name},
+       {k:"chars", label:"Характеристики", type:"textarea", val:c.chars}],
+      v=>{ if(act==="editTariffCar"){ Object.assign(D.tariffs[i].cars[j], v); } else D.tariffs[i].cars.push(v); after(); }, act==="editTariffCar"?"Удалить авто":null);
+  }
+  else if(act==="delTariffCar"){ const c = D.tariffs[i].cars[j]; if(confirm("Удалить авто «"+c.name+"» из тарифа?")){ D.tariffs[i].cars.splice(j,1); after(); } }
+  else if(act==="addStaff"||act==="editStaff"){
+    const s = act==="editStaff" ? D.staff[i] : {nick:"", role:"Менеджер"};
+    openModal(act==="editStaff"?"Изменить сотрудника":"Новый сотрудник",
+      [{k:"nick", label:"Никнейм", type:"text", val:s.nick, ph:"Имя_Фамилия"},
+       {k:"role", label:"Должность", type:"text", val:s.role, ph:"Менеджер / Главный менеджер / Заместитель генерального директора / Генеральный директор"}],
+      v=>{ if(act==="editStaff"){ Object.assign(D.staff[i], v); } else D.staff.push(v); after(); }, act==="editStaff"?"Удалить":null);
+  }
+  else if(act==="delStaff"){ if(confirm("Удалить сотрудника?")){ D.staff.splice(i,1); after(); } }
+  else if(act==="editHire") openModal("Условия трудоустройства",
+    [{k:"cond", label:"Условия", type:"textarea", val:D.hire.cond},{k:"salary", label:"Зарплата сотрудников", type:"textarea", val:D.hire.salary}],
+    v=>{ Object.assign(D.hire, v); after(); });
+  else if(act==="delReview"){ D.reviews = D.reviews.filter(r=>r.ts!==i); after(); }
+});
+function after(){ save(); renderAll(); showPage(current); toast("Сохранено"); }
+
+/* ================= ЗАПУСК ================= */
+function renderAll(){ IMGS.length = 0; renderNav(); renderHome(); renderCharter(); renderAssortment(); renderTariffs(); renderStaff(); renderHire(); renderContacts(); renderReviews(); applyImgs(); }
+renderAll();
+const h0 = location.hash.replace("#","");
+showPage(PAGES.some(p=>p.id===h0) ? h0 : "home");
+if(cloudUrl){ updateCloudBar(); cloudPull(); setInterval(cloudPull, 20000); }
+</script>
+</body>
+</html>
