@@ -834,7 +834,7 @@ $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
   var cat = $("admCarCatSel").value;
-  var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), photo: $("admCarPhoto").value.trim()
+  var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), photo: $("admCarPhoto").value.trim() };
   if (state.carEdit) setPath("cars/" + cat + "/" + state.carEdit, obj);
   else pushPath("cars/" + cat, obj);
   resetCarForm();
