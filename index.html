@@ -438,7 +438,7 @@ body.admin .adm-only{display:block}
   <div id="admPaneStaff" class="adm-pane hidden">
     <div class="adm-form">
       <div class="adm-row"><label>Никнейм</label><input type="text" id="admStaffNick"></div>
-      <div class="adm-row"><label>Должность</label><select id="admStaffRole"><option value="0">Менеджер</option><option value="1">Главный менеджер</option><option value="2">Заместитель генерального директора</option><option value="3">Генеральный директор</option></select></div>
+      <div class="adm-row"><label>Должность</label><select id="admStaffRole"><option value="0">Менеджер</option><option value="1">Старший менеджер</option><option value="2">Заместитель генерального директора</option><option value="3">Генеральный директор</option></select></div>
       <button class="btn btn-primary btn-sm" id="admStaffAdd">Добавить</button>
     </div>
     <div id="admStaffList"></div>
@@ -685,14 +685,23 @@ function renderTariffs() {
  function renderStaff() {
   var s = D().staff || {};
   var keys = anyKey(s);
-  var ROLES = ["Менеджер", "Менеджер", "Заместитель генерального директора", "Генеральный директор"];
+  var ROLES = null;
+  document.querySelectorAll("select").forEach(function(sel){
+    if (ROLES) return;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].textContent.indexOf("Генеральный директор") !== -1) {
+        ROLES = Array.prototype.map.call(sel.options, function(o){ return o.textContent.trim(); });
+        break;
+      }
+    }
+  });
+  if (!ROLES) ROLES = ["Менеджер", "Старший Менеджер", "Заместитель генерального директора", "Генеральный директор"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
     var p = s[k] || {};
     var nm = p.nick || p.name || "Менеджер";
     var idx = parseInt(p.role, 10);
     var rl = (typeof p.role === "string" && isNaN(idx)) ? p.role
            : (ROLES[idx] || "Менеджер");
-    if (rl === "Главный менеджер") rl = "Старший менеджер";
     return '<div class="person"><div class="pav">' + esc(nm).charAt(0).toUpperCase() + "</div>" +
       '<div class="pinfo"><b class="pnick">' + esc(nm) + "</b>" +
       '<span class="prole">' + esc(rl) + "</span></div></div>";
