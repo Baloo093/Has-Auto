@@ -666,18 +666,13 @@ function renderTariffs() {
     var t = T[key] || {};
     var cars = numKeys(t.cars).map(function(i){ return t.cars[i]; });
     var list = cars.map(function(c){
-      if (!c) return "";
-      return '<div class="t-car"><div class="tph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : "—") + "</div>" +
-       "<div><b>" + esc(c.name) + "</b></div></div>";
-    }).join("");
-    return '<div class="tariff' + (key === "komfort" ? " mid" : "") + '">' +
-      '<div class="t-head"><h3>' + esc(TITLES[key]) + '</h3><div class="t-price">' + esc(t.price) + '</div><div class="t-dep">' + esc(t.deposit) + "</div></div>" +
-      '<div class="t-cars">' + list + "</div>" +
-      '<a class="btn btn-primary" href="' + VK_LINK + '" target="_blank" rel="noopener">Арендовать</a>' +
-      "</div>";
-  }).join("");
+  if (!c) return "";
+  return '<div class="t-car"><div class="tph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : "-") + "</div>" +
+    "<div><b>" + esc(c.name) + "</b>" +
+    (c.stage ? "<span>Стейдж: " + esc(c.stage) + "</span>" : "") +
+    "</div></div>";
+});
 }
-
 function renderStaff() {
   var s = D().staff || {};
   var keys = anyKey(s);
@@ -851,7 +846,8 @@ function renderAdminTariffs() {
       var c = t.cars[i] || {};
       return '<div class="adm-item"><div class="row"><label>Авто ' + (parseInt(i,10)+1) + '</label>' +
         '<input type="text" data-t-name="' + key + '" data-t-i="' + i + '" value="' + esc(c.name) + '" placeholder="Название"></div>' +
-        '<div class="row"><label>Фото URL</label><input type="url" data-t-photo="' + key + '" data-t-i="' + i + '" value="' + esc(c.photo) + '"></div></div>';
+        '<div class="row"><label>Фото URL</label><input type="url" data-t-photo="' + key + '" data-t-i="' + i + '" value="' + esc(c.photo) + '"></div>' +
+'<div class="row"><label>Стейдж</label><input type="text" data-t-stage="' + key + '" data-t-i="' + i + '" value="' + esc(c.stage) + '"></div></div>' +
     }).join("");
     return '<div class="adm-form"><h3>' + esc(TITLES[key]) + '</h3>' +
       '<div class="row"><label>Стоимость</label><input type="text" id="tp-' + key + '" value="' + esc(t.price) + '"></div>' +
@@ -864,10 +860,11 @@ function renderAdminTariffs() {
       var key = b.dataset.tsave;
       var cars = {};
       numKeys(((D().tariffs || DEFAULTS.tariffs)[key] || {cars:{}}).cars).forEach(function(i){
-        cars[i] = {
-          name: document.querySelector('[data-t-name="' + key + '"][data-t-i="' + i + '"]').value.trim(),
-          photo: document.querySelector('[data-t-photo="' + key + '"][data-t-i="' + i + '"]').value.trim()
-        };
+       cars[i] = {
+  name: document.querySelector('[data-t-name="' + key + '"][data-t-i="' + i + '"]').value.trim(),
+  photo: document.querySelector('[data-t-photo="' + key + '"][data-t-i="' + i + '"]').value.trim(),
+  stage: document.querySelector('[data-t-stage="' + key + '"][data-t-i="' + i + '"]').value.trim()
+};
       });
       setPath("tariffs/" + key, { price: $("tp-" + key).value, deposit: $("td-" + key).value, cars: cars });
       flashSaved(b);
