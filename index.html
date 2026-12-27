@@ -828,7 +828,7 @@ function startCarEdit(id, cat) {
 function resetCarForm() {
   state.carEdit = null;
   $("admCarId").value = ""; $("admCarCat").value = "";
- $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarRentType").value = c.rentType || ""; $("admCarSpecs").value = ""; $("admCarStage").value = ""; $("admCarSpeed").value = ""; $("admCarRentType").value = "";
+$("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarRentType").value = ""; $("admCarStage").value = ""; $("admCarSpeed").value = "";
   $("admCarTitle").textContent = "Добавить автомобиль";
   $("admCarCancel").classList.add("hidden");}
 $("admCarSave").addEventListener("click", function(){
