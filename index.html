@@ -421,7 +421,6 @@ body.admin .adm-only{display:block}
       <div class="adm-row"><label>Стейдж</label><input type="text" id="admCarStage"></div>
 <div class="adm-row"><label>Макс. скорость, км/ч</label><input type="text" id="admCarSpeed"></div>
       <div class="adm-row"><label>Фото URL</label><input type="url" id="admCarPhoto"></div>
-      <div class="field"><label>Характеристики</label><textarea id="admCarSpecs"></textarea></div>
       <div class="adm-row">
         <button class="btn btn-primary btn-sm" id="admCarSave">Сохранить</button>
         <button class="btn btn-outline btn-sm hidden" id="admCarCancel">Отмена</button>
@@ -650,7 +649,6 @@ function carCard(k, cat, c) {
   return '<div class="car">' +
     '<div class="ph">' + photo + "</div>" +
     '<div class="body"><h3>' + esc(c.name) + "</h3>" +
-    '<div class="specs">' + esc(c.specs) + "</div>" +
     '<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
     (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
     ((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
@@ -820,7 +818,6 @@ function startCarEdit(id, cat) {
   $("admCarId").value = id; $("admCarCat").value = cat;
   $("admCarCatSel").value = cat;
   $("admCarName").value = c.name; $("admCarDeposit").value = c.deposit; $("admCarPrice").value = c.price || ""; $("admCarStage").value = c.stage || ""; $("admCarSpeed").value = c.speed || "";
-  $("admCarPhoto").value = c.photo || ""; $("admCarSpecs").value = c.specs || "";
   $("admCarTitle").textContent = "Изменить автомобиль";
   $("admCarCancel").classList.remove("hidden");
   showPage("admin"); setAdmSub("fleet");
@@ -836,7 +833,7 @@ $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
   var cat = $("admCarCatSel").value;
- var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), stage: $("admCarStage").value.trim(), speed: $("admCarSpeed").value.trim(), photo: $("admCarPhoto").value.trim() };
+ var obj = { name: name, deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), stage: $("admCarStage").value.trim(), speed: $("admCarSpeed").value.trim(), photo: $("admCarPhoto").value.trim() };
   if (state.carEdit) setPath("cars/" + cat + "/" + state.carEdit, obj);
   else pushPath("cars/" + cat, obj);
   resetCarForm();
