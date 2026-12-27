@@ -677,7 +677,6 @@ function renderTariffs() {
       '<div class="t-cars">' + list + "</div></div>";
   }).join("");
 }
-function renderReviews() {
   function renderStaff() {
   var s = D().staff || {};
   var keys = anyKeys(s);
@@ -688,7 +687,7 @@ function renderReviews() {
       (p.note ? "<div>" + esc(p.note) + "</div>" : "") + "</div></div>";
   }).join("") : '<p class="note">Список сотрудников пуст.</p>';
 }
-  var rv = D().reviews || {};
+  function renderReviews() { var rv = D().reviews || {};
   var list = anyKey(rv).map(function(k){ return Object.assign({ _k: k }, rv[k]); })
     .filter(function(r){ return r.approved; })
     .sort(function(a,b){ return b.ts - a.ts; });
