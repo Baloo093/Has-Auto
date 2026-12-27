@@ -418,6 +418,7 @@ body.admin .adm-only{display:block}
       <div class="adm-row"><label>Название</label><input type="text" id="admCarName"></div>
     <div class="adm-row"><label>Цена за сутки</label><input type="text" id="admCarPrice"></div>
 <div class="adm-row"><label>Залог</label><input type="text" id="admCarDeposit"></div>
+      <div class="adm-row"><label>Тип аренды</label><input type="text" id="admCarRentType"></div>
       <div class="adm-row"><label>Стейдж</label><input type="text" id="admCarStage"></div>
 <div class="adm-row"><label>Макс. скорость, км/ч</label><input type="text" id="admCarSpeed"></div>
       <div class="adm-row"><label>Фото URL</label><input type="url" id="admCarPhoto"></div>
@@ -652,7 +653,7 @@ function carCard(k, cat, c) {
    (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
 '<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
 ((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
-    ((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
+    (c.rentType ? '<div class="deposit">Тип аренды: <b>' + esc(c.rentType) + "</b></div>" : "") +
     '<a class="btn btn-primary" href="' + VK_LINK + '" target="_blank" rel="noopener">Арендовать</a></div>' +
     (adm ? '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-caredit="' + esc(k) + '" data-cat="' + esc(cat) + '">✎ Изменить</button>' +
     '<button class="btn btn-danger" data-cardel="' + esc(k) + '" data-cat="' + esc(cat) + '">Удалить</button></div>' : "") +
@@ -667,7 +668,7 @@ function renderTariffs() {
     var list = cars.map(function(c){
       if (!c) return "";
       return '<div class="t-car"><div class="tph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : "—") + "</div>" +
-        "<div><b>" + esc(c.name) + "</b><span>" + esc(c.specs) + "</span></div></div>";
+       "<div><b>" + esc(c.name) + "</b></div></div>";
     }).join("");
     return '<div class="tariff' + (key === "komfort" ? " mid" : "") + '">' +
       '<div class="t-head"><h3>' + esc(TITLES[key]) + '</h3><div class="t-price">' + esc(t.price) + '</div><div class="t-dep">' + esc(t.deposit) + "</div></div>" +
@@ -827,14 +828,14 @@ function startCarEdit(id, cat) {
 function resetCarForm() {
   state.carEdit = null;
   $("admCarId").value = ""; $("admCarCat").value = "";
- $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = ""; $("admCarStage").value = ""; $("admCarSpeed").value = "";
+ $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarRentType").value = c.rentType || ""; $("admCarSpecs").value = ""; $("admCarStage").value = ""; $("admCarSpeed").value = ""; $("admCarRentType").value = "";
   $("admCarTitle").textContent = "Добавить автомобиль";
   $("admCarCancel").classList.add("hidden");}
 $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
   var cat = $("admCarCatSel").value;
- var obj = { name: name, deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), stage: $("admCarStage").value.trim(), speed: $("admCarSpeed").value.trim(), photo: $("admCarPhoto").value.trim() };
+ var obj = { name: name, deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), stage: $("admCarStage").value.trim(), speed: $("admCarSpeed").value.trim(), rentType: $("admCarRentType").value.trim(), photo: $("admCarPhoto").value.trim() };
   if (state.carEdit) setPath("cars/" + cat + "/" + state.carEdit, obj);
   else pushPath("cars/" + cat, obj);
   resetCarForm();
@@ -851,7 +852,6 @@ function renderAdminTariffs() {
       return '<div class="adm-item"><div class="row"><label>Авто ' + (parseInt(i,10)+1) + '</label>' +
         '<input type="text" data-t-name="' + key + '" data-t-i="' + i + '" value="' + esc(c.name) + '" placeholder="Название"></div>' +
         '<div class="row"><label>Фото URL</label><input type="url" data-t-photo="' + key + '" data-t-i="' + i + '" value="' + esc(c.photo) + '"></div>' +
-        '<div class="row"><label>Характеристики</label><input type="text" data-t-specs="' + key + '" data-t-i="' + i + '" value="' + esc(c.specs) + '"></div></div>';
     }).join("");
     return '<div class="adm-form"><h3>' + esc(TITLES[key]) + '</h3>' +
       '<div class="row"><label>Стоимость</label><input type="text" id="tp-' + key + '" value="' + esc(t.price) + '"></div>' +
@@ -866,7 +866,6 @@ function renderAdminTariffs() {
       numKeys(((D().tariffs || DEFAULTS.tariffs)[key] || {cars:{}}).cars).forEach(function(i){
         cars[i] = {
           name: document.querySelector('[data-t-name="' + key + '"][data-t-i="' + i + '"]').value.trim(),
-          specs: document.querySelector('[data-t-specs="' + key + '"][data-t-i="' + i + '"]').value.trim(),
           photo: document.querySelector('[data-t-photo="' + key + '"][data-t-i="' + i + '"]').value.trim()
         };
       });
