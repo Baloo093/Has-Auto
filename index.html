@@ -678,6 +678,16 @@ function renderTariffs() {
   }).join("");
 }
 function renderReviews() {
+  function renderStaff() {
+  var s = D().staff || {};
+  var keys = anyKeys(s);
+  $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
+    var p = s[k];
+    return '<div class="person"><div class="pav">' + esc(p.name || "?").charAt(0).toUpperCase() + "</div>" +
+      "<div><b>" + esc(p.name) + "</b> <span>" + esc(p.role || "сотрудник") + "</span>" +
+      (p.note ? "<div>" + esc(p.note) + "</div>" : "") + "</div></div>";
+  }).join("") : '<p class="note">Список сотрудников пуст.</p>';
+}
   var rv = D().reviews || {};
   var list = anyKey(rv).map(function(k){ return Object.assign({ _k: k }, rv[k]); })
     .filter(function(r){ return r.approved; })
@@ -864,6 +874,7 @@ function renderAdminTariffs() {
       flashSaved(b);
     });
   });
+}
 /* --- сотрудники --- */
 function renderAdminStaff() {
   var s = D().staff || {};
