@@ -828,8 +828,7 @@ function resetCarForm() {
   $("admCarId").value = ""; $("admCarCat").value = "";
  $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = "";
   $("admCarTitle").textContent = "Добавить автомобиль";
-  $("admCarCancel").classList.add("hidden");
-}
+  $("admCarCancel").classList.add("hidden");}
 $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
