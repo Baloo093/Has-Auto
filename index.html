@@ -680,11 +680,13 @@ function renderTariffs() {
   function renderStaff() {
   var s = D().staff || {};
   var keys = anyKey(s);
+  var ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
-    var p = s[k];
-    return '<div class="person"><div class="pav">' + esc(p.name || "?").charAt(0).toUpperCase() + "</div>" +
-      "<div><b>" + esc(p.name) + "</b> <span>" + esc(p.role || "сотрудник") + "</span>" +
-      (p.note ? "<div>" + esc(p.note) + "</div>" : "") + "</div></div>";
+    var p = s[k] || {};
+    var nm = p.nick || p.name || "?";
+    var rl = (typeof p.role === "number") ? (ROLES[p.role] || "сотрудник") : (p.role || "сотрудник");
+    return '<div class="person"><div class="pav">' + esc(nm).charAt(0).toUpperCase() + "</div>" +
+      "<div><b>" + esc(nm) + "</b> <span>" + esc(rl) + "</span></div></div>";
   }).join("") : '<p class="note">Список сотрудников пуст.</p>';
 }
   function renderReviews() { var rv = D().reviews || {};
