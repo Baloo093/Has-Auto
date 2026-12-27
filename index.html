@@ -697,7 +697,6 @@ function renderTariffs() {
       '<span class="prole">' + esc(rl) + "</span></div></div>";
   }).join("") : '<p class="note">Список сотрудников пуст.</p>';
 }
-  }
   });
   if (!ROLES) ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
