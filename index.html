@@ -191,7 +191,12 @@ footer b{color:var(--acc)}
 
 .adm-only{display:none}
 body.admin .adm-only{display:block}
-</style>
+</style> .person { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 16px 20px; }
+.pav { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #06231c; font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pinfo { display: flex; flex-direction: column; }
+.pnick { font-size: 17px; }
+.prole { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
 </head>
 <body>
 
@@ -683,10 +688,11 @@ function renderTariffs() {
   var ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
     var p = s[k] || {};
-    var nm = p.nick || p.name || "?";
-    var rl = (typeof p.role === "number") ? (ROLES[p.role] || "сотрудник") : (p.role || "сотрудник");
+    var nm = p.nick || p.name || "Сотрудник";
+    var rl = (typeof p.role === "number") ? (ROLES[p.role] || "Сотрудник") : (p.role || "Сотрудник");
     return '<div class="person"><div class="pav">' + esc(nm).charAt(0).toUpperCase() + "</div>" +
-      "<div><b>" + esc(nm) + "</b> <span>" + esc(rl) + "</span></div></div>";
+      '<div class="pinfo"><b class="pnick">' + esc(nm) + "</b>" +
+      '<span class="prole">' + esc(rl) + "</span></div></div>";
   }).join("") : '<p class="note">Список сотрудников пуст.</p>';
 }
   function renderReviews() { var rv = D().reviews || {};
