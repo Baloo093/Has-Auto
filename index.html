@@ -679,7 +679,7 @@ function renderTariffs() {
 }
   function renderStaff() {
   var s = D().staff || {};
-  var keys = anyKeys(s);
+  var keys = anyKey(s);
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
     var p = s[k];
     return '<div class="person"><div class="pav">' + esc(p.name || "?").charAt(0).toUpperCase() + "</div>" +
