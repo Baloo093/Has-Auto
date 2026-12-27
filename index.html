@@ -697,17 +697,6 @@ function renderTariffs() {
       '<span class="prole">' + esc(rl) + "</span></div></div>";
   }).join("") : '<p class="note">Список сотрудников пуст.</p>';
 }
-  });
-  if (!ROLES) ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
-  $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
-    var p = s[k] || {};
-    var nm = p.nick || p.name || "Сотрудник";
-    var rl = (typeof p.role === "number") ? (ROLES[p.role] || "Сотрудник") : (p.role || "Сотрудник");
-    return '<div class="person"><div class="pav">' + esc(nm).charAt(0).toUpperCase() + "</div>" +
-      '<div class="pinfo"><b class="pnick">' + esc(nm) + "</b>" +
-      '<span class="prole">' + esc(rl) + "</span></div></div>";
-  }).join("") : '<p class="note">Список сотрудников пуст.</p>';
-}
   function renderReviews() { var rv = D().reviews || {};
   var list = anyKey(rv).map(function(k){ return Object.assign({ _k: k }, rv[k]); })
     .filter(function(r){ return r.approved; })
