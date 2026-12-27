@@ -417,6 +417,7 @@ body.admin .adm-only{display:block}
       <div class="adm-row"><label>Категория</label><select id="admCarCatSel"></select></div>
       <div class="adm-row"><label>Название</label><input type="text" id="admCarName"></div>
       <div class="adm-row"><label>Залог</label><input type="text" id="admCarDeposit"></div>
+      <div class="adm-row"><label>Цена за сутки</label><input type="text" id="admCarPrice"></div>
       <div class="adm-row"><label>Фото URL</label><input type="url" id="admCarPhoto"></div>
       <div class="field"><label>Характеристики</label><textarea id="admCarSpecs"></textarea></div>
       <div class="adm-row">
@@ -649,6 +650,7 @@ function carCard(k, cat, c) {
     '<div class="body"><h3>' + esc(c.name) + "</h3>" +
     '<div class="specs">' + esc(c.specs) + "</div>" +
     '<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
+    (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
     '<a class="btn btn-primary" href="' + VK_LINK + '" target="_blank" rel="noopener">Арендовать</a></div>' +
     (adm ? '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-caredit="' + esc(k) + '" data-cat="' + esc(cat) + '">✎ Изменить</button>' +
     '<button class="btn btn-danger" data-cardel="' + esc(k) + '" data-cat="' + esc(cat) + '">Удалить</button></div>' : "") +
@@ -791,7 +793,7 @@ function renderAdminCars() {
   var out = CATS.map(function(cat){
     var cars = (D().cars && D().cars[cat]) ? D().cars[cat] : {};
     var rows = anyKey(cars).map(function(k){
-      return '<div class="adm-item"><div class="row"><b>' + esc(cars[k].name) + '</b><span class="note">Залог: ' + esc(cars[k].deposit) + '</span>' +
+      return '<div class="adm-item"><div class="row"><b>' + esc(cars[k].name) + '</b><span class="note">Залог: ' + esc(cars[k].deposit) + (cars[k].price ? ' · Цена: ' + esc(cars[k].price) : '') + '</span>' +
         '<span class="sp" style="flex:1"></span>' +
         '<button class="btn btn-outline btn-sm" data-ac-edit="' + esc(k) + '" data-ac-cat="' + esc(cat) + '">✎ Изменить</button>' +
         '<button class="btn btn-danger" data-ac-del="' + esc(k) + '" data-ac-cat="' + esc(cat) + '">Удалить</button></div></div>';
@@ -814,7 +816,7 @@ function startCarEdit(id, cat) {
   if (!$("admCarId")) return; /* форма редактирования — в панели персонала */
   $("admCarId").value = id; $("admCarCat").value = cat;
   $("admCarCatSel").value = cat;
-  $("admCarName").value = c.name; $("admCarDeposit").value = c.deposit;
+  $("admCarName").value = c.name; $("admCarDeposit").value = c.deposit; $("admCarPrice").value = c.price || "";
   $("admCarPhoto").value = c.photo || ""; $("admCarSpecs").value = c.specs || "";
   $("admCarTitle").textContent = "Изменить автомобиль";
   $("admCarCancel").classList.remove("hidden");
@@ -824,7 +826,7 @@ function startCarEdit(id, cat) {
 function resetCarForm() {
   state.carEdit = null;
   $("admCarId").value = ""; $("admCarCat").value = "";
-  $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = "";
+ $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = "";
   $("admCarTitle").textContent = "Добавить автомобиль";
   $("admCarCancel").classList.add("hidden");
 }
@@ -832,7 +834,7 @@ $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
   var cat = $("admCarCatSel").value;
-  var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованию", photo: $("admCarPhoto").value.trim() };
+  var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), photo: $("admCarPhoto").value.trim()
   if (state.carEdit) setPath("cars/" + cat + "/" + state.carEdit, obj);
   else pushPath("cars/" + cat, obj);
   resetCarForm();
