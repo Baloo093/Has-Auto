@@ -416,8 +416,8 @@ body.admin .adm-only{display:block}
       <input type="hidden" id="admCarId"><input type="hidden" id="admCarCat">
       <div class="adm-row"><label>Категория</label><select id="admCarCatSel"></select></div>
       <div class="adm-row"><label>Название</label><input type="text" id="admCarName"></div>
-      <div class="adm-row"><label>Залог</label><input type="text" id="admCarDeposit"></div>
-      <div class="adm-row"><label>Цена за сутки</label><input type="text" id="admCarPrice"></div>
+    <div class="adm-row"><label>Цена за сутки</label><input type="text" id="admCarPrice"></div>
+<div class="adm-row"><label>Залог</label><input type="text" id="admCarDeposit"></div>
       <div class="adm-row"><label>Стейдж</label><input type="text" id="admCarStage"></div>
 <div class="adm-row"><label>Макс. скорость, км/ч</label><input type="text" id="admCarSpeed"></div>
       <div class="adm-row"><label>Фото URL</label><input type="url" id="admCarPhoto"></div>
@@ -649,8 +649,9 @@ function carCard(k, cat, c) {
   return '<div class="car">' +
     '<div class="ph">' + photo + "</div>" +
     '<div class="body"><h3>' + esc(c.name) + "</h3>" +
-    '<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
-    (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
+   (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
+'<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
+((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
     ((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
     '<a class="btn btn-primary" href="' + VK_LINK + '" target="_blank" rel="noopener">Арендовать</a></div>' +
     (adm ? '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-caredit="' + esc(k) + '" data-cat="' + esc(cat) + '">✎ Изменить</button>' +
