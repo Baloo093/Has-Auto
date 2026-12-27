@@ -685,15 +685,18 @@ function renderTariffs() {
   function renderStaff() {
   var s = D().staff || {};
   var keys = anyKey(s);
-  var ROLES = null;
-  document.querySelectorAll("select").forEach(function(sel){
-    if (ROLES) return;
-    for (var i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].textContent.indexOf("Генеральный директор") !== -1) {
-        ROLES = Array.prototype.map.call(sel.options, function(o){ return o.textContent.trim(); });
-        break;
-      }
-    }
+  var ROLES = ["Сотрудник", "Менеджер", "Заместитель генерального директора", "Генеральный директор"];
+  $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
+    var p = s[k] || {};
+    var nm = p.nick || p.name || "Сотрудник";
+    var idx = parseInt(p.role, 10);
+    var rl = (typeof p.role === "string" && isNaN(idx)) ? p.role
+           : (ROLES[idx] || "Сотрудник");
+    return '<div class="person"><div class="pav">' + esc(nm).charAt(0).toUpperCase() + "</div>" +
+      '<div class="pinfo"><b class="pnick">' + esc(nm) + "</b>" +
+      '<span class="prole">' + esc(rl) + "</span></div></div>";
+  }).join("") : '<p class="note">Список сотрудников пуст.</p>';
+}
   });
   if (!ROLES) ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
