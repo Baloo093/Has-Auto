@@ -841,7 +841,7 @@ function renderAdminTariffs() {
       return '<div class="adm-item"><div class="row"><label>Авто ' + (parseInt(i,10)+1) + '</label>' +
         '<input type="text" data-t-name="' + key + '" data-t-i="' + i + '" value="' + esc(c.name) + '" placeholder="Название"></div>' +
         '<div class="row"><label>Фото URL</label><input type="url" data-t-photo="' + key + '" data-t-i="' + i + '" value="' + esc(c.photo) + '"></div>' +
-'<div class="row"><label>Стейдж</label><input type="text" data-t-stage="' + key + '" data-t-i="' + i + '" value="' + esc(c.stage) + '"></div></div>' +
+'<div class="row"><label>Стейдж</label><input type="text" data-t-stage="' + key + '" data-t-i="' + i + '" value="' + esc(c.stage) + '"></div></div>';
     }).join("");
     return '<div class="adm-form"><h3>' + esc(TITLES[key]) + '</h3>' +
       '<div class="row"><label>Стоимость</label><input type="text" id="tp-' + key + '" value="' + esc(t.price) + '"></div>' +
