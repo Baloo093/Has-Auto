@@ -685,7 +685,17 @@ function renderTariffs() {
   function renderStaff() {
   var s = D().staff || {};
   var keys = anyKey(s);
-  var ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
+  var ROLES = null;
+  document.querySelectorAll("select").forEach(function(sel){
+    if (ROLES) return;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].textContent.indexOf("Генеральный директор") !== -1) {
+        ROLES = Array.prototype.map.call(sel.options, function(o){ return o.textContent.trim(); });
+        break;
+      }
+    }
+  });
+  if (!ROLES) ROLES = ["Генеральный директор", "Заместитель генерального директора", "Менеджер"];
   $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
     var p = s[k] || {};
     var nm = p.nick || p.name || "Сотрудник";
