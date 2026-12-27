@@ -418,6 +418,8 @@ body.admin .adm-only{display:block}
       <div class="adm-row"><label>Название</label><input type="text" id="admCarName"></div>
       <div class="adm-row"><label>Залог</label><input type="text" id="admCarDeposit"></div>
       <div class="adm-row"><label>Цена за сутки</label><input type="text" id="admCarPrice"></div>
+      <div class="adm-row"><label>Стейдж</label><input type="text" id="admCarStage"></div>
+<div class="adm-row"><label>Макс. скорость, км/ч</label><input type="text" id="admCarSpeed"></div>
       <div class="adm-row"><label>Фото URL</label><input type="url" id="admCarPhoto"></div>
       <div class="field"><label>Характеристики</label><textarea id="admCarSpecs"></textarea></div>
       <div class="adm-row">
@@ -816,7 +818,7 @@ function startCarEdit(id, cat) {
   if (!$("admCarId")) return; /* форма редактирования — в панели персонала */
   $("admCarId").value = id; $("admCarCat").value = cat;
   $("admCarCatSel").value = cat;
-  $("admCarName").value = c.name; $("admCarDeposit").value = c.deposit; $("admCarPrice").value = c.price || "";
+  $("admCarName").value = c.name; $("admCarDeposit").value = c.deposit; $("admCarPrice").value = c.price || ""; $("admCarStage").value = c.stage || ""; $("admCarSpeed").value = c.speed || "";
   $("admCarPhoto").value = c.photo || ""; $("admCarSpecs").value = c.specs || "";
   $("admCarTitle").textContent = "Изменить автомобиль";
   $("admCarCancel").classList.remove("hidden");
@@ -826,14 +828,14 @@ function startCarEdit(id, cat) {
 function resetCarForm() {
   state.carEdit = null;
   $("admCarId").value = ""; $("admCarCat").value = "";
- $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = "";
+ $("admCarName").value = ""; $("admCarDeposit").value = ""; $("admCarPrice").value = ""; $("admCarPhoto").value = ""; $("admCarSpecs").value = ""; $("admCarStage").value = ""; $("admCarSpeed").value = "";
   $("admCarTitle").textContent = "Добавить автомобиль";
   $("admCarCancel").classList.add("hidden");}
 $("admCarSave").addEventListener("click", function(){
   var name = $("admCarName").value.trim();
   if (!name) { alert("Введите название автомобиля."); return; }
   var cat = $("admCarCatSel").value;
-  var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), photo: $("admCarPhoto").value.trim() };
+ var obj = { name: name, specs: $("admCarSpecs").value.trim(), deposit: $("admCarDeposit").value.trim() || "по согласованием", price: $("admCarPrice").value.trim(), stage: $("admCarStage").value.trim(), speed: $("admCarSpeed").value.trim(), photo: $("admCarPhoto").value.trim() };
   if (state.carEdit) setPath("cars/" + cat + "/" + state.carEdit, obj);
   else pushPath("cars/" + cat, obj);
   resetCarForm();
