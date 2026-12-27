@@ -653,6 +653,7 @@ function carCard(k, cat, c) {
     '<div class="specs">' + esc(c.specs) + "</div>" +
     '<div class="deposit">Залог: <b>' + esc(c.deposit) + "</b></div>" +
     (c.price ? '<div class="deposit">Цена за сутки: <b>' + esc(c.price) + "</b></div>" : "") +
+    ((c.stage || c.speed) ? '<div class="deposit">Стейдж: <b>' + esc(c.stage || "—") + "</b> · Макс. скорость: <b>" + esc(c.speed ? c.speed + " км/ч" : "—") + "</b></div>" : "") +
     '<a class="btn btn-primary" href="' + VK_LINK + '" target="_blank" rel="noopener">Арендовать</a></div>' +
     (adm ? '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-caredit="' + esc(k) + '" data-cat="' + esc(cat) + '">✎ Изменить</button>' +
     '<button class="btn btn-danger" data-cardel="' + esc(k) + '" data-cat="' + esc(cat) + '">Удалить</button></div>' : "") +
