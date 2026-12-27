@@ -663,26 +663,20 @@ function carCard(k, cat, c) {
 function renderTariffs() {
   var T = D().tariffs || DEFAULTS.tariffs;
   $("tariffGrid").innerHTML = TKEYS.map(function(key){
-    var t = T[key] || {};
+    var t = T[key] || { cars: {} };
     var cars = numKeys(t.cars).map(function(i){ return t.cars[i]; });
     var list = cars.map(function(c){
-  if (!c) return "";
-  return '<div class="t-car"><div class="tph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : "-") + "</div>" +
-    "<div><b>" + esc(c.name) + "</b>" +
-    (c.stage ? "<span>Стейдж: " + esc(c.stage) + "</span>" : "") +
-    "</div></div>";
-});
+      if (!c) return "";
+      return '<div class="t-car"><div class="tph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : "-") + "</div>" +
+        "<div><b>" + esc(c.name) + "</b>" +
+        (c.stage ? "<span>Стейдж: " + esc(c.stage) + "</span>" : "") +
+        "</div></div>";
+    }).join("");
+    return '<div class="t-block"><h3>' + esc(TITLES[key]) + "</h3>" +
+      '<div class="row">Стоимость: <b>' + esc(t.price) + "</b> · Залог: <b>" + esc(t.deposit) + "</b></div>" +
+      '<div class="t-cars">' + list + "</div></div>";
+  }).join("");
 }
-function renderStaff() {
-  var s = D().staff || {};
-  var keys = anyKey(s);
-  $("staffGrid").innerHTML = keys.length ? keys.map(function(k){
-    var p = s[k];
-    return '<div class="person"><div class="ava">' + esc((p.nick || "?").charAt(0).toUpperCase()) + "</div>" +
-      "<b>" + esc(p.nick) + '</b><span class="role role-' + esc(p.role) + '">' + esc(ROLES[p.role] || "Сотрудник") + "</span></div>";
-  }).join("") : '<p class="note">Список сотрудников пуст.</p>';
-}
-
 function renderReviews() {
   var rv = D().reviews || {};
   var list = anyKey(rv).map(function(k){ return Object.assign({ _k: k }, rv[k]); })
